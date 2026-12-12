@@ -3,6 +3,7 @@ import json
 
 from data.request_loader import RequestLoader
 from tools.performance_tool import performance_tool
+from tools.eligibility_tool import eligibility_tool
 
 
 def main():
@@ -65,6 +66,49 @@ def main():
         )
 
     print(f"\nTotal ad-scope groups: {len(results)}")
+
+    candidates = eligibility_tool.run(request)
+
+    print("\nALLOCATION CANDIDATES")
+    print("=" * 70)
+
+    for candidate in candidates:
+
+        print(json.dumps(
+            candidate,
+            indent=2,
+            ensure_ascii=False,
+        ))
+
+    print("\nELIGIBILITY SUMMARY")
+    print("=" * 70)
+
+    for candidate in candidates:
+
+        print(
+            f"Ad: {candidate['ad_id']} | "
+            f"Scope: {candidate['scope_id']} | "
+            f"Eligible: {candidate['eligible']} | "
+            f"Max spend: "
+            f"${candidate['max_allocation_usd']:.2f}"
+        )
+
+        for reason in candidate["rejection_reasons"]:
+            print(f"  Rejected: {reason}")
+
+        for warning in candidate["warnings"]:
+            print(f"  Warning: {warning}")
+
+    eligible_count = sum(
+        candidate["eligible"]
+        for candidate in candidates
+    )
+
+    print(
+        f"\nEligible candidates: "
+        f"{eligible_count}/{len(candidates)}"
+    )
+
 
 
 if __name__ == "__main__":
