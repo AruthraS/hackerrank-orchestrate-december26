@@ -1,144 +1,70 @@
+import argparse
 import json
 
 from data.request_loader import RequestLoader
-from data.repository import repository
-from data.brief_loader import brief_loader
-
-
-def print_section(title: str, data):
-    print(f"\n{'=' * 70}")
-    print(title)
-    print("=" * 70)
-
-    if isinstance(data, str):
-        print(data)
-    else:
-        print(json.dumps(
-            data,
-            indent=2,
-            ensure_ascii=False,
-            default=str,
-        ))
+from tools.performance_tool import performance_tool
 
 
 def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--case-id",
+        default="case_01",
+    )
+
+    parser.add_argument(
+        "--scored",
+        action="store_true",
+        help="Load from scored marketing requests",
+    )
+
+    args = parser.parse_args()
+
     loader = RequestLoader()
 
-    # Load marketing requests
-    requests = loader.load_all()
-    samples = loader.load_samples()
-
-    print_section("DATASET SUMMARY", {
-        "total_requests": len(requests),
-        "sample_requests": len(samples),
-        "campaign_briefs": len(
-            brief_loader.list_campaigns()
-        ),
-    })
-
-    # Select a sample request
     request = loader.get_request(
-        "case_01",
-        sample=True,
+        args.case_id,
+        sample=not args.scored,
     )
 
-    case_id = request.case_id
-    campaign_id = request.campaign_id
-    cutoff = request.as_of.isoformat()
+    print("\nMARKETING REQUEST")
+    print("=" * 70)
+    print(request.model_dump_json(indent=2))
 
-    print_section(
-        "MARKETING REQUEST",
-        request.model_dump(mode="json"),
-    )
+    results = performance_tool.run(request)
 
-    # Retrieve campaign brief
-    brief = brief_loader.load(campaign_id)
+    print("\nPERFORMANCE EVIDENCE")
+    print("=" * 70)
 
-    print_section("CAMPAIGN BRIEF", brief)
+    for result in results:
 
-    print_section(
-        "CAMPAIGN BRIEF SOURCE",
-        str(brief_loader.get_path(campaign_id)),
-    )
+        print(json.dumps(
+            result,
+            indent=2,
+            ensure_ascii=False,
+        ))
 
-    # Retrieve case scopes
-    scopes = repository.get_scopes(case_id)
+    print("\nSUMMARY")
+    print("=" * 70)
 
-    print_section("CASE SCOPES", scopes)
+    for result in results:
 
-    # Retrieve campaign and peer ads
-    ads = repository.get_ads(campaign_id)
+        primary = result["primary"]
+        secondary = result["secondary"]
 
-    print_section("AD VARIANTS", ads)
-
-    # Retrieve historical deliveries
-    deliveries = repository.get_deliveries(
-        case_id,
-        cutoff,
-    )
-
-    print_section("DELIVERY REPORTS", deliveries)
-
-    # Retrieve ad-specific limits
-    ad_limits = repository.get_ad_limits(
-        case_id,
-        cutoff,
-    )
-
-    print_section("AD LIMITS", ad_limits)
-
-    # Retrieve completed comparison records
-    comparisons = repository.get_comparisons(
-        case_id,
-        cutoff,
-    )
-
-    print_section("A/B TEST COMPARISONS", comparisons)
-
-    # Retrieve delivery-level evidence
-    for delivery in deliveries:
-
-        delivery_id = delivery["delivery_id"]
-
-        outcomes = repository.get_outcomes(
-            delivery_id,
-            cutoff,
+        print(
+            f"Ad: {result['ad_id']} | "
+            f"Scope: {result['scope_id']} | "
+            f"Primary: {primary['value']} "
+            f"({primary['status']}) | "
+            f"Secondary: {secondary['value']} "
+            f"({secondary['status']}) | "
+            f"Meets limit: {secondary['meets_limit']}"
         )
 
-        secondary_reports = (
-            repository.get_secondary_reports(
-                delivery_id,
-                cutoff,
-            )
-        )
-
-        video_segments = repository.get_video_segments(
-            delivery_id,
-            cutoff,
-        )
-
-        print_section(
-            f"EVIDENCE: {delivery_id}",
-            {
-                "delivery": delivery,
-                "outcomes": outcomes,
-                "secondary_reports": secondary_reports,
-                "video_segments": video_segments,
-            },
-        )
-
-    # Integration summary
-    print_section("RETRIEVAL SUMMARY", {
-        "case_id": case_id,
-        "campaign_id": campaign_id,
-        "as_of": cutoff,
-        "scopes": len(scopes),
-        "ad_variants": len(ads),
-        "deliveries": len(deliveries),
-        "ad_limits": len(ad_limits),
-        "comparison_records": len(comparisons),
-        "status": "SUCCESS",
-    })
+    print(f"\nTotal ad-scope groups: {len(results)}")
 
 
 if __name__ == "__main__":
