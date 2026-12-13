@@ -1,6 +1,6 @@
 # Model Usage Report
 
-Run ID: `576eff84-3d40-466e-affc-523a481a6640`
+Run ID: `d893118e-36fc-429d-a665-5673553db332`
 
 ## Overall Usage
 
@@ -12,43 +12,43 @@ Run ID: `576eff84-3d40-466e-affc-523a481a6640`
 | Failed calls | 0 |
 | Retry calls | 0 |
 | Local cache hits | 0 |
-| Input tokens | 105 |
-| Output tokens | 68 |
+| Input tokens | 317 |
+| Output tokens | 90 |
 | Reasoning tokens | 0 |
 | Cached input tokens | 0 |
 | Tool-use tokens | 0 |
-| Total reported tokens | 173 |
+| Total reported tokens | 407 |
 | Missing usage calls | 0 |
 | Unknown cost calls | 1 |
 | Known estimated cost | $0.00000000 |
 | Estimated total cost | Unknown |
-| Average API latency | 1492.89 ms |
+| Average API latency | 985.66 ms |
 
 ## Average Usage Per Case
 
 - API calls: 1.00
-- Input tokens: 105.00
-- Output tokens: 68.00
-- Total tokens: 173.00
+- Input tokens: 317.00
+- Output tokens: 90.00
+- Total tokens: 407.00
 - Estimated cost: Unknown
 
 ## Usage by Model
 
 | Group | API calls | Failed | Cache hits | Input | Output | Reasoning | Cached input | Total tokens | Estimated cost |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| google/gemini-3.5-flash-lite | 1 | 0 | 0 | 105 | 68 | 0 | 0 | 173 | Unknown |
+| google/gemini-3.5-flash-lite | 1 | 0 | 0 | 317 | 90 | 0 | 0 | 407 | Unknown |
 
 ## Usage by Task
 
 | Group | API calls | Failed | Cache hits | Input | Output | Reasoning | Cached input | Total tokens | Estimated cost |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| structured_response_test | 1 | 0 | 0 | 105 | 68 | 0 | 0 | 173 | Unknown |
+| request_interpretation_test | 1 | 0 | 0 | 317 | 90 | 0 | 0 | 407 | Unknown |
 
 ## Usage by Case
 
 | Group | API calls | Failed | Cache hits | Input | Output | Reasoning | Cached input | Total tokens | Estimated cost |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| smoke_test | 1 | 0 | 0 | 105 | 68 | 0 | 0 | 173 | Unknown |
+| case_01 | 1 | 0 | 0 | 317 | 90 | 0 | 0 | 407 | Unknown |
 
 ## Accounting Notes
 
